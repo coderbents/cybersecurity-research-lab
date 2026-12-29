@@ -15,7 +15,7 @@ Offline SBOM quality & manifest drift checker.
 ## Test
 
     pytest
-How it's useful
+## How it's useful
 sbom-drift-check solves a real problem in software supply-chain security: the SBOM you ship doesn't match what you actually built.
 
 An SBOM (Software Bill of Materials) is a machine-readable inventory of every dependency in your software. Regulations and customers increasingly require them. But SBOMs go stale fast:
@@ -38,11 +38,11 @@ Release gates — block a release if the shipped SBOM doesn't match the shipped 
 
 The black-and-white animated HTML report is deliberately minimal: no colors, no external fonts, no JavaScript dependencies, and it respects prefers-reduced-motion. It renders identically in any browser and can be attached to a ticket or printed cleanly.
 
-How to use it
+## How to use it
 Double-click (what you already have working)
 Double-click drift_check.py → runs the bundled drifted example → prints findings → writes report.html → opens it in your browser → pauses.
 
-From a terminal (the real CLI)
+## From a terminal (the real CLI)
 Open PowerShell in the project folder:
 
 powershell
