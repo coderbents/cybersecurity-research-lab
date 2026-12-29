@@ -37,4 +37,6 @@ Only test systems and networks you own or have permission to assess. NetScope pe
 
 ## License
 
-MIT License. Add your name and the year before publishing if you choose this license.
+MIT License
+
+Copyright (c) 2026 Bentley Codes
