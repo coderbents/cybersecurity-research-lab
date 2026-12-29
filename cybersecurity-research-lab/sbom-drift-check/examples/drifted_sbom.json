@@ -1,0 +1,12 @@
+{
+  "bomFormat": "SPDX",
+  "spdxVersion": "SPDX-2.3",
+  "packages": [
+    { "name": "requests", "versionInfo": "2.31.0" },
+    { "name": "flask", "versionInfo": "3.0.2" },
+    { "name": "packaging", "versionInfo": "24.0" },
+    { "name": "urllib3", "versionInfo": "2.2.1" },
+    { "name": "jinja2", "versionInfo": "3.1.3" },
+    { "name": "itsdangerous", "versionInfo": "2.2.0" }
+  ]
+}

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sbom-drift-check report</title>
+<style>
+:root{
+  --black:#000000; --near:#0a0a0a; --near2:#111111;
+  --white:#ffffff; --off:#e5e5e5; --muted:#9a9a9a;
+  --hair:#262626; --hair2:#404040;
+  --ease:cubic-bezier(.22,.61,.36,1); --dur:.55s;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--black);color:var(--off);
+  font-family:Inter,Helvetica Neue,Arial,sans-serif;line-height:1.5}
+body{padding:48px 24px 96px}
+.wrap{max-width:960px;margin:0 auto}
+header.top{display:flex;justify-content:space-between;align-items:baseline;
+  border-bottom:1px solid var(--hair);padding-bottom:18px;margin-bottom:36px;
+  animation:rise var(--dur) var(--ease) both}
+.brand{font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--white)}
+.ver{font-size:12px;color:var(--muted);letter-spacing:.12em}
+h1{font-size:28px;font-weight:600;color:var(--white);margin:0 0 6px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 28px}
+.sub code{color:var(--off);background:var(--near2);border:1px solid var(--hair);
+  padding:2px 6px;border-radius:3px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:36px}
+.card{background:var(--near);border:1px solid var(--hair);border-radius:6px;
+  padding:18px;position:relative;overflow:hidden;
+  animation:rise var(--dur) var(--ease) both}
+.card .k{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.card .v{font-size:32px;font-weight:600;color:var(--white);margin-top:8px;
+  font-variant-numeric:tabular-nums}
+.card.warn{border-color:var(--hair2)}
+.card .bar{position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--white);
+  transform:scaleY(0);transform-origin:top;animation:bar var(--dur) var(--ease) both}
+.card.ok .bar{background:var(--muted)}
+section.block{margin-bottom:34px;animation:rise var(--dur) var(--ease) both}
+section.block h2{font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--muted);font-weight:600;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+section.block h2::after{content:"";flex:1;height:1px;background:var(--hair)}
+.filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.filters button{background:transparent;color:var(--muted);border:1px solid var(--hair);
+  padding:7px 14px;border-radius:999px;font-size:12px;letter-spacing:.08em;cursor:pointer;
+  transition:color .25s var(--ease),border-color .25s var(--ease),background .25s var(--ease),transform .25s var(--ease)}
+.filters button:hover{color:var(--white);border-color:var(--hair2);transform:translateY(-1px)}
+.filters button.active{color:var(--black);background:var(--white);border-color:var(--white)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;color:var(--muted);font-weight:500;font-size:11px;
+  letter-spacing:.14em;text-transform:uppercase;padding:0 10px 10px;border-bottom:1px solid var(--hair)}
+tbody tr{border-bottom:1px solid var(--hair);transition:background .25s var(--ease)}
+tbody tr:hover{background:var(--near2)}
+tbody td{padding:12px 10px;vertical-align:top}
+tbody tr.row{animation:row .5s var(--ease) both}
+.badge{display:inline-block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  padding:3px 8px;border-radius:3px;border:1px solid var(--hair2);color:var(--off);background:var(--near2)}
+.badge.manifest_only{border-color:var(--white);color:var(--white)}
+.badge.sbom_only{border-style:dashed}
+.badge.version_mismatch{color:var(--muted)}
+.mono{font-family:Consolas,Liberation Mono,monospace;font-size:12px}
+.empty{color:var(--muted);font-size:13px;padding:18px 0;border-top:1px solid var(--hair)}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);
+  border:1px solid var(--hair);border-radius:999px;padding:6px 12px;margin-bottom:22px}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--white);
+  animation:pulse 2.2s var(--ease) infinite}
+.pill.clean .dot{background:var(--muted);animation:none}
+footer{margin-top:56px;border-top:1px solid var(--hair);padding-top:18px;
+  color:var(--muted);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.warn-list{margin:0;padding:0;list-style:none}
+.warn-list li{border-left:2px solid var(--hair2);padding:6px 12px;color:var(--muted);
+  font-size:12px;margin-bottom:6px;background:var(--near)}
+.hidden{display:none !important}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes row{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes bar{to{transform:scaleY(1)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media (max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}body{padding:28px 16px 72px}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}
+  .card .bar{transform:scaleY(1)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">SBOM Drift Check</div>
+    <div class="ver">v0.1.0</div>
+  </header>
+  <h1>Drift Report</h1>
+  <p class="sub">Manifest: <code>C:\Users\tvscr\Downloads\sbom-drift-check\sbom-drift-check\examples\drifted_pyproject.toml</code> &nbsp;·&nbsp; SBOM: <code>C:\Users\tvscr\Downloads\sbom-drift-check\sbom-drift-check\examples\drifted_sbom.json</code></p>
+  <div class="pill drift"><span class="dot"></span>5 drift finding(s)</div>
+  <div class="grid">
+    <div class="card ok" data-stagger><div class="bar"></div><div class="k">Manifest packages</div><div class="v" data-count="6">0</div></div>
+<div class="card ok" data-stagger><div class="bar"></div><div class="k">SBOM packages</div><div class="v" data-count="6">0</div></div>
+<div class="card ok" data-stagger><div class="bar"></div><div class="k">Matched</div><div class="v" data-count="4">0</div></div>
+<div class="card warn" data-stagger><div class="bar"></div><div class="k">Total drift</div><div class="v" data-count="5">0</div></div>
+  </div>
+  <section class="block" data-stagger style="animation-delay:60ms">
+    <h2>Findings</h2>
+    <div class="filters"><button class="active" data-filter="all">All (5)</button><button data-filter="manifest_only">Manifest only (2)</button><button data-filter="sbom_only">SBOM only (2)</button><button data-filter="version_mismatch">Version mismatch (1)</button></div>
+    <table>
+      <thead><tr><th>Kind</th><th>Package</th><th>Manifest version</th><th>SBOM version</th></tr></thead>
+      <tbody><tr class="row" data-kind="manifest_only" style="animation-delay:0ms"><td><span class="badge manifest_only">manifest_only</span></td><td class="mono">click</td><td class="mono">8.1.7</td><td class="mono">—</td></tr>
+<tr class="row" data-kind="manifest_only" style="animation-delay:45ms"><td><span class="badge manifest_only">manifest_only</span></td><td class="mono">pytest</td><td class="mono">8.1.1</td><td class="mono">—</td></tr>
+<tr class="row" data-kind="sbom_only" style="animation-delay:90ms"><td><span class="badge sbom_only">sbom_only</span></td><td class="mono">itsdangerous</td><td class="mono">—</td><td class="mono">2.2.0</td></tr>
+<tr class="row" data-kind="sbom_only" style="animation-delay:135ms"><td><span class="badge sbom_only">sbom_only</span></td><td class="mono">jinja2</td><td class="mono">—</td><td class="mono">3.1.3</td></tr>
+<tr class="row" data-kind="version_mismatch" style="animation-delay:180ms"><td><span class="badge version_mismatch">version_mismatch</span></td><td class="mono">requests</td><td class="mono">2.32.0</td><td class="mono">2.31.0</td></tr></tbody>
+    </table>
+  </section>
+  
+  <footer>
+    <span>sbom-drift-check · offline · monochrome report</span>
+    <span>manifest_only · sbom_only · version_mismatch</span>
+  </footer>
+</div>
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("[data-stagger]").forEach(function(el, i){
+    if(reduce){ el.style.opacity="1"; el.style.transform="none"; return; }
+    el.style.animationDelay = (i * 70) + "ms";
+  });
+  document.querySelectorAll("[data-count]").forEach(function(el){
+    var target = parseInt(el.getAttribute("data-count"), 10) || 0;
+    if(reduce){ el.textContent = String(target); return; }
+    var start = null, dur = 720;
+    function step(ts){
+      if(!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(target * eased));
+      if(p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+  var buttons = document.querySelectorAll(".filters button");
+  var rows = document.querySelectorAll("tbody tr[data-kind]");
+  buttons.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var kind = btn.getAttribute("data-filter");
+      buttons.forEach(function(b){ b.classList.toggle("active", b === btn); });
+      rows.forEach(function(r){
+        r.classList.toggle("hidden", !((kind === "all") || (r.getAttribute("data-kind") === kind)));
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

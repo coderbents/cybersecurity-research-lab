@@ -1,0 +1,48 @@
+{
+  "tool": "sbom-drift-check",
+  "version": "0.1.0",
+  "manifest_path": "examples\\drifted_pyproject.toml",
+  "sbom_path": "examples\\drifted_sbom.json",
+  "summary": {
+    "manifest_count": 6,
+    "sbom_count": 6,
+    "matched": 4,
+    "manifest_only": 2,
+    "sbom_only": 2,
+    "version_mismatch": 1,
+    "total_drift": 5
+  },
+  "items": [
+    {
+      "kind": "manifest_only",
+      "name": "click",
+      "manifest_version": "8.1.7",
+      "sbom_version": null
+    },
+    {
+      "kind": "manifest_only",
+      "name": "pytest",
+      "manifest_version": "8.1.1",
+      "sbom_version": null
+    },
+    {
+      "kind": "sbom_only",
+      "name": "itsdangerous",
+      "manifest_version": null,
+      "sbom_version": "2.2.0"
+    },
+    {
+      "kind": "sbom_only",
+      "name": "jinja2",
+      "manifest_version": null,
+      "sbom_version": "3.1.3"
+    },
+    {
+      "kind": "version_mismatch",
+      "name": "requests",
+      "manifest_version": "2.32.0",
+      "sbom_version": "2.31.0"
+    }
+  ],
+  "warnings": []
+}

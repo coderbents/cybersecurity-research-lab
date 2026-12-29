@@ -1,0 +1,5 @@
+# Clean example manifest - matches examples/clean_sbom.json
+requests==2.31.0
+flask==3.0.2
+packaging==24.0
+urllib3==2.2.1
